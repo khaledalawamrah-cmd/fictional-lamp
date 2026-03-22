@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#003d7a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>كشف لوحات الإنارة - JEPCO</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --blue:#0055a5;--blue2:#003d7a;--blue3:#1a75c4;
+  --green:#16a34a;--red:#dc2626;--amber:#d97706;
+  --bg:#eef2f7;--white:#fff;--text:#1a2332;--muted:#5a6a7e;--border:#d4dce8;
+  --r:14px;--rs:10px;
+}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:16px;font-weight:700;overflow-x:hidden}
+
+/* ── TOP BAR ── */
+.tb{background:linear-gradient(135deg,var(--blue2) 0%,var(--blue) 60%,var(--blue3) 100%);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:11px;position:sticky;top:0;z-index:100;box-shadow:0 3px 12px rgba(0,61,122,.35)}
+.tb-icon{width:42px;height:42px;background:rgba(255,255,255,.18);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.tb-t{font-size:16px;font-weight:700;line-height:1.3}
+.tb-t small{font-size:13px;opacity:.85;display:block;font-weight:700}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:2px solid var(--border);z-index:100;padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -3px 14px rgba(0,85,165,.10)}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 2px 6px;cursor:pointer;gap:3px;font-size:12px;font-weight:700;color:var(--muted);border:none;background:none;transition:color .2s}
+.bn i{font-size:24px;line-height:1}
+.bn.on{color:var(--blue)}
+
+/* ── SCREENS ── */
+.sc{display:none;padding:16px 16px 110px;min-height:calc(100vh - 60px)}
+.sc.on{display:block}
+
+/* ── CARDS ── */
+.card{background:#fff;border-radius:var(--r);box-shadow:0 3px 16px rgba(0,85,165,.10);margin-bottom:14px;overflow:hidden;border:1px solid rgba(0,85,165,.07)}
+.ch{padding:14px 16px;border-bottom:1.5px solid var(--border);font-weight:700;font-size:16px;display:flex;align-items:center;gap:9px;color:var(--blue);background:linear-gradient(135deg,#f0f6ff,#fff)}
+.cb{padding:16px}
+.sb{background:var(--blue);color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;box-shadow:0 2px 6px rgba(0,85,165,.3)}
+
+/* ── STEP PROGRESS ── */
+.spw{display:flex;align-items:center;padding:12px 16px 0;overflow-x:auto;scrollbar-width:none;gap:0}
+.spw::-webkit-scrollbar{display:none}
+.sd{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;cursor:pointer}
+.sd .dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--muted);transition:all .2s}
+.sd.done .dot{background:var(--green);border-color:var(--green);color:#fff}
+.sd.act .dot{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 4px rgba(0,85,165,.2)}
+.sd .sl{font-size:10px;color:var(--muted);font-weight:700;text-align:center;max-width:54px}
+.sline{width:20px;height:2px;background:var(--border);flex-shrink:0;margin-bottom:18px}
+.sline.done{background:var(--green)}
+
+/* ── FORM FIELDS ── */
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:16px;font-weight:700;margin-bottom:6px;color:var(--text)}
+.fl .r{color:var(--red)}
+.fc{width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:var(--rs);font-family:'Cairo',sans-serif;font-size:16px;font-weight:700;color:var(--text);background:#f8fafc;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s,background .2s}
+.fc:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(0,85,165,.10)}
+textarea.fc{resize:vertical;min-height:90px}
+.fsel{width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:var(--rs);font-family:'Cairo',sans-serif;font-size:16px;font-weight:700;color:var(--text);background:#f8fafc;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s}
+.fsel:focus{border-color:var(--blue);background:#fff}
+
+/* ── TOGGLE ROW ── */
+.tr{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.tr:last-child{border-bottom:none}
+.tl{font-size:16px;font-weight:700}
+.ts{position:relative;width:50px;height:28px;flex-shrink:0}
+.ts input{display:none}
+.tsl{position:absolute;inset:0;background:#cbd5e1;border-radius:14px;cursor:pointer;transition:.3s}
+.tsl::before{content:'';position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;right:3px;transition:.3s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.ts input:checked+.tsl{background:var(--blue)}
+.ts input:checked+.tsl::before{transform:translateX(-22px)}
+
+/* ── NUMBER ROW ── */
+.nr{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border)}
+.nl{font-size:16px;font-weight:700;flex:1}
+.nc{display:flex;align-items:center;gap:9px}
+.nb{width:34px;height:34px;border-radius:9px;border:2px solid var(--blue);background:#fff;color:var(--blue);font-size:20px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.nb:active{background:var(--blue);color:#fff}
+.nv{width:38px;text-align:center;font-size:18px;font-weight:700}
+
+/* ── CHIPS ── */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:8px 15px;border-radius:22px;border:2px solid var(--border);background:#f8fafc;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* ── GPS BOX ── */
+.gbox{background:linear-gradient(135deg,#e0f2fe,#f0f9ff);border:2px solid #bae6fd;border-radius:var(--rs);padding:14px}
+.gcols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.gf label{font-size:14px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+.gf input{width:100%;padding:10px 11px;border:2px solid #bae6fd;border-radius:8px;font-family:'Cairo',sans-serif;font-size:15px;font-weight:700;background:#fff;outline:none;direction:ltr;text-align:center}
+.gbtn{width:100%;margin-top:10px;padding:13px;background:var(--blue);color:#fff;border:none;border-radius:var(--rs);font-family:'Cairo',sans-serif;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.gst{font-size:14px;font-weight:700;margin-top:8px;text-align:center}
+.gst.ok{color:var(--green)}.gst.er{color:var(--red)}
+.mapbtn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:8px;padding:12px;background:#15803d;color:#fff;border:none;border-radius:var(--rs);font-family:'Cairo',sans-serif;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none}
+
+/* ── PHOTO GRID ── */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+.pthumb{aspect-ratio:1;border-radius:var(--rs);overflow:hidden;position:relative;background:#e2e8f0}
+.pthumb img{width:100%;height:100%;object-fit:cover;cursor:pointer}
+.pthumb .px{position:absolute;top:5px;left:5px;background:rgba(220,38,38,.9);color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.padd{aspect-ratio:1;border-radius:var(--rs);border:2px dashed var(--blue);background:rgba(0,85,165,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:4px;color:var(--blue);font-size:13px;font-weight:700}
+.padd span:first-child{font-size:28px}
+
+/* ── BUTTONS ── */
+.btn{padding:14px 18px;border-radius:var(--rs);font-family:'Cairo',sans-serif;font-size:16px;font-weight:700;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;transition:opacity .15s}
+.btn:active{opacity:.82}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(0,85,165,.25)}
+.btn-green{background:var(--green);color:#fff;font-size:16px;padding:15px;box-shadow:0 3px 10px rgba(22,163,74,.25)}
+.btn-out{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+.btn-wa{background:#25D366;color:#fff;font-size:16px;padding:16px;box-shadow:0 4px 14px rgba(37,211,102,.35)}
+.brow{display:flex;gap:11px;margin-top:14px}
+
+/* ── HOME STATS ── */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:16px}
+.st{background:#fff;border-radius:var(--rs);padding:15px 8px;text-align:center;box-shadow:0 3px 12px rgba(0,85,165,.09);border:1px solid rgba(0,85,165,.07)}
+.sn{font-size:28px;font-weight:900;color:var(--blue);line-height:1}
+.slb{font-size:13px;font-weight:700;color:var(--muted);margin-top:3px}
+
+/* ── WELCOME CARD ── */
+.wc{background:linear-gradient(135deg,var(--blue2) 0%,var(--blue) 60%,var(--blue3) 100%);color:#fff;border-radius:var(--r);padding:20px;margin-bottom:16px;position:relative;overflow:hidden;box-shadow:0 4px 16px rgba(0,61,122,.25)}
+.wc::after{content:'⚡';position:absolute;right:-10px;top:-10px;font-size:100px;opacity:.07;pointer-events:none}
+.wc h2{font-size:18px;font-weight:700;margin-bottom:4px}
+.wc p{font-size:14px;font-weight:700;opacity:.88}
+
+/* ── NEW INSPECTION BTN ── */
+.bignew{width:100%;padding:17px;background:linear-gradient(135deg,var(--amber),#f59e0b);color:#fff;border:none;border-radius:var(--r);font-family:'Cairo',sans-serif;font-size:17px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 16px rgba(217,119,6,.35);margin-bottom:14px}
+
+/* ── RECORD ITEMS ── */
+.ri{background:#fff;border-radius:var(--r);box-shadow:0 3px 12px rgba(0,85,165,.08);padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;border:1px solid rgba(0,85,165,.07)}
+.rico{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--blue3));display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.rinfo{flex:1;min-width:0}
+.rtit{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rsub{font-size:14px;color:var(--muted);font-weight:700;margin-top:3px}
+.rmeta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:5px}
+.bge{display:inline-flex;align-items:center;padding:4px 11px;border-radius:22px;font-size:13px;font-weight:700}
+.bg-g{background:#dcfce7;color:#16a34a}
+.bg-a{background:#fef9c3;color:#ca8a04}
+.bg-r{background:#fee2e2;color:#dc2626}
+
+/* ── REPORT VIEW ── */
+.rpw{background:#fff;border-radius:var(--r);padding:20px;box-shadow:0 3px 16px rgba(0,85,165,.09);margin-bottom:14px;border:1px solid rgba(0,85,165,.07)}
+.rph{text-align:center;margin-bottom:16px;padding-bottom:14px;border-bottom:2px solid var(--border)}
+.rps{margin-bottom:14px}
+.rpst{font-size:16px;font-weight:700;color:var(--blue);border-right:4px solid var(--blue);padding-right:9px;margin-bottom:8px}
+.rpr{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:16px;font-weight:700}
+.rpr .k{color:var(--muted);font-weight:700}.rpr .v{font-weight:700}
+.rphotos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.rphotos img{width:100%;border-radius:8px;aspect-ratio:4/3;object-fit:cover}
+.rnote{background:#fef9c3;border-radius:8px;padding:11px 13px;font-size:16px;font-weight:700;margin-top:7px}
+.rrec{background:#dcfce7;border-radius:8px;padding:11px 13px;font-size:16px;font-weight:700;margin-top:7px;color:#166534}
+
+/* ── ACTION BOX ── */
+.actbox{background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 3px 14px rgba(0,85,165,.09);margin-bottom:11px;border:1px solid rgba(0,85,165,.07)}
+.sdiv{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:14px;font-weight:700;color:var(--muted)}
+.sdiv::before,.sdiv::after{content:'';flex:1;height:1px;background:var(--border)}
+.empty{text-align:center;padding:45px 20px;color:var(--muted)}
+.empty .ei{font-size:60px;margin-bottom:12px}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%) translateY(14px);background:#1e293b;color:#fff;padding:10px 20px;border-radius:30px;font-size:14px;font-weight:700;z-index:9999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media print{.tb,.bnav,.actbox{display:none!important}.sc{display:none!important;padding:0!important}#sc-report{display:block!important}}
+</style>
+</head>
+<body>
+
+<div class="tb">
+  <div class="tb-icon">⚡</div>
+  <div class="tb-t">كشف الإنارة الوسطية<small>شركة كهرباء إقليم الوسط — JEPCO</small></div>
+</div>
+
+<div id="toast"></div>
+
+<!-- HOME -->
+<div id="sc-home" class="sc on">
+  <div class="wc"><h2>مرحباً بفريق الكشف الميداني</h2><p>نظام كشف لوحات الإنارة الوسطية</p></div>
+  <div class="stats">
+    <div class="st"><div class="sn" id="st-total">0</div><div class="slb">إجمالي</div></div>
+    <div class="st"><div class="sn" id="st-today">0</div><div class="slb">اليوم</div></div>
+    <div class="st"><div class="sn" id="st-good">0</div><div class="slb">جيدة</div></div>
+  </div>
+  <button class="bignew" onclick="startNew()">➕ كشف لوحة جديدة</button>
+  <div style="font-size:16px;font-weight:700;color:var(--muted);margin-bottom:10px">📌 آخر الكشوف</div>
+  <div id="home-list"></div>
+</div>
+
+<!-- NEW -->
+<div id="sc-new" class="sc">
+  <div class="spw" id="spw"></div>
+  <div id="s1">
+    <div class="card">
+      <div class="ch"><span class="sb">1</span> بيانات اللوحة الأساسية</div>
+      <div class="cb">
+        <div class="fg"><label class="fl"><span class="r">*</span> اسم الكشيف الفني</label><input class="fc" id="i-tech" type="text" placeholder="اسم الكشيف"></div>
+        <div class="fg"><label class="fl">اسم المساعد</label><input class="fc" id="i-asst" type="text" placeholder="اسم المساعد"></div>
+        <div class="fg"><label class="fl"><span class="r">*</span> رقم اللوحة</label><input class="fc" id="i-pno" type="text" placeholder="مثال: LP-001"></div>
+        <div class="fg"><label class="fl">اسم / موقع اللوحة</label><input class="fc" id="i-pname" type="text" placeholder="مثال: لوحة شارع الملك عبدالله"></div>
+        <div class="fg"><label class="fl"><span class="r">*</span> حالة اللوحة</label>
+          <select class="fsel" id="i-pst">
+            <option value="">— اختر الحالة —</option>
+            <option value="جيدة">✅ جيدة</option>
+            <option value="متوسطة">⚠️ متوسطة — تحتاج صيانة</option>
+            <option value="سيئة">❌ سيئة — تدخل عاجل</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">تاريخ الكشف</label><input class="fc" id="i-date" type="date"></div>
+      </div>
+    </div>
+    <div class="brow">
+      <button class="btn btn-out" style="flex:.45" onclick="goSc('home')">🏠 الرئيسية</button>
+      <button class="btn btn-blue" onclick="ns(2)">التالي ← المكونات</button>
+    </div>
+  </div>
+
+  <div id="s2" style="display:none">
+    <div class="card">
+      <div class="ch"><span class="sb">2</span> مكونات اللوحة</div>
+      <div class="cb">
+        <div class="sdiv">⚡ الكونتاكتر</div>
+        <div class="nr"><span class="nl">عدد الكونتاكترات</span><div class="nc"><button class="nb" onclick="chN('c',-1)">−</button><div class="nv" id="nv-c">0</div><button class="nb" onclick="chN('c',1)">+</button></div></div>
+        <div class="tr"><span class="tl">كونتاكتر احتياطي</span><label class="ts"><input type="checkbox" id="t-sc"><span class="tsl"></span></label></div>
+        <div class="sdiv">🔌 القواطع</div>
+        <div class="nr"><span class="nl">عدد القواطع</span><div class="nc"><button class="nb" onclick="chN('b',-1)">−</button><div class="nv" id="nv-b">0</div><button class="nb" onclick="chN('b',1)">+</button></div></div>
+        <div class="fg" style="margin-top:9px"><label class="fl">قدرة القواطع (أمبير)</label>
+          <div class="chips">
+            <div class="chip" onclick="togCap(this,'16A')">16A</div><div class="chip" onclick="togCap(this,'25A')">25A</div>
+            <div class="chip" onclick="togCap(this,'32A')">32A</div><div class="chip" onclick="togCap(this,'40A')">40A</div>
+            <div class="chip" onclick="togCap(this,'63A')">63A</div><div class="chip" onclick="togCap(this,'80A')">80A</div>
+            <div class="chip" onclick="togCap(this,'100A')">100A</div><div class="chip" onclick="togCap(this,'125A')">125A</div>
+          </div>
+        </div>
+        <div class="tr"><span class="tl">قاطع احتياطي</span><label class="ts"><input type="checkbox" id="t-sb"><span class="tsl"></span></label></div>
+        <div class="sdiv">🕐 أجهزة التحكم</div>
+        <div class="tr"><span class="tl">تايمر (Timer)</span><label class="ts"><input type="checkbox" id="t-tm"><span class="tsl"></span></label></div>
+        <div class="tr"><span class="tl">ساعة أمبير (Ammeter)</span><label class="ts"><input type="checkbox" id="t-am"><span class="tsl"></span></label></div>
+        <div class="tr"><span class="tl">ساعة فولت (Voltmeter)</span><label class="ts"><input type="checkbox" id="t-vm"><span class="tsl"></span></label></div>
+        <div class="tr"><span class="tl">مفتاح سيليكتر</span><label class="ts"><input type="checkbox" id="t-sel"><span class="tsl"></span></label></div>
+      </div>
+    </div>
+    <div class="brow">
+      <button class="btn btn-out" style="flex:.45" onclick="ns(1)">← سابق</button>
+      <button class="btn btn-blue" onclick="ns(3)">التالي ← الكوابل</button>
+    </div>
+    <div class="brow" style="margin-top:8px">
+      <button class="btn btn-out" onclick="goSc('home')">🏠 العودة للرئيسية</button>
+    </div>
+  </div>
+
+  <div id="s3" style="display:none">
+    <div class="card">
+      <div class="ch"><span class="sb">3</span> حالة الكوابل الداخلية</div>
+      <div class="cb">
+        <div class="fg"><label class="fl">حالة الكوابل</label>
+          <select class="fsel" id="i-cst">
+            <option value="">— اختر —</option>
+            <option value="جيدة وسليمة">✅ جيدة وسليمة</option>
+            <option value="تحتاج تغيير جزئي">⚠️ تحتاج تغيير جزئي</option>
+            <option value="تالفة وتحتاج استبدال">❌ تحتاج استبدال كامل</option>
+          </select>
+        </div>
+        <div class="tr"><span class="tl">تمديد منظم</span><label class="ts"><input type="checkbox" id="t-co"><span class="tsl"></span></label></div>
+        <div class="tr"><span class="tl">تصنيف ألوان صحيح</span><label class="ts"><input type="checkbox" id="t-cc"><span class="tsl"></span></label></div>
+        <div class="tr"><span class="tl">عازل تالف / محروق</span><label class="ts"><input type="checkbox" id="t-cb"><span class="tsl"></span></label></div>
+        <div class="tr"><span class="tl">سخونة زائدة</span><label class="ts"><input type="checkbox" id="t-ch"><span class="tsl"></span></label></div>
+        <div class="fg" style="margin-top:11px"><label class="fl">ملاحظات الكوابل</label><textarea class="fc" id="i-cnotes" placeholder="أي ملاحظات..."></textarea></div>
+      </div>
+    </div>
+    <div class="brow">
+      <button class="btn btn-out" style="flex:.45" onclick="ns(2)">← سابق</button>
+      <button class="btn btn-blue" onclick="ns(4)">التالي ← الموقع</button>
+    </div>
+    <div class="brow" style="margin-top:8px">
+      <button class="btn btn-out" onclick="goSc('home')">🏠 العودة للرئيسية</button>
+    </div>
+  </div>
+
+  <div id="s4" style="display:none">
+    <div class="card">
+      <div class="ch"><span class="sb">4</span> موقع اللوحة</div>
+      <div class="cb">
+        <div class="gbox">
+          <p style="font-size:13px;font-weight:600;margin-bottom:9px">📍 الإحداثيات الجغرافية</p>
+          <button class="gbtn" onclick="getGPS()">📡 تحديد موقعي الحالي</button>
+          <div class="gcols">
+            <div class="gf"><label>خط العرض (Lat)</label><input id="i-lat" type="number" placeholder="31.9539" step="any" dir="ltr"></div>
+            <div class="gf"><label>خط الطول (Lng)</label><input id="i-lng" type="number" placeholder="35.9106" step="any" dir="ltr"></div>
+          </div>
+          <div class="gst" id="gst"></div>
+          <a class="mapbtn" id="maplink" href="#" target="_blank" style="display:none">🗺️ فتح في خرائط جوجل</a>
+        </div>
+        <div style="height:12px"></div>
+        <div class="fg"><label class="fl">نوع تغذية اللوحة</label>
+          <select class="fsel" id="i-ftype">
+            <option value="">— اختر —</option>
+            <option value="شارع رئيسي فقط">شارع رئيسي فقط</option>
+            <option value="شارع خدمات مع الشارع الرئيسي">شارع خدمات مع الشارع الرئيسي</option>
+            <option value="نفق">نفق</option>
+            <option value="شارع رئيسي + نفق">شارع رئيسي + نفق</option>
+            <option value="شارع خدمات + نفق">شارع خدمات + نفق</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">المنطقة / الحي</label><input class="fc" id="i-area" type="text" placeholder="مثال: حي الرابية — شارع وصفي التل"></div>
+      </div>
+    </div>
+    <div class="brow">
+      <button class="btn btn-out" style="flex:.45" onclick="ns(3)">← سابق</button>
+      <button class="btn btn-blue" onclick="ns(5)">التالي ← الصور</button>
+    </div>
+    <div class="brow" style="margin-top:8px">
+      <button class="btn btn-out" onclick="goSc('home')">🏠 العودة للرئيسية</button>
+    </div>
+  </div>
+
+  <div id="s5" style="display:none">
+    <div class="card">
+      <div class="ch"><span class="sb">5</span> صور اللوحة</div>
+      <div class="cb">
+        <p style="font-size:14px;font-weight:700;color:var(--muted);margin-bottom:10px">أضف صوراً للوحة ومكوناتها</p>
+        <div class="pgrid" id="pgrid">
+          <div class="padd" onclick="addPhoto()"><span>📷</span><span>التقاط</span></div>
+        </div>
+        <input type="file" id="finput" accept="image/*" style="display:none" onchange="onPhotos(event)">
+        <button class="btn btn-out" style="margin-top:11px" onclick="galPhoto()">🖼️ اختيار من المعرض</button>
+      </div>
+    </div>
+    <div class="brow">
+      <button class="btn btn-out" style="flex:.45" onclick="ns(4)">← سابق</button>
+      <button class="btn btn-blue" onclick="ns(6)">التالي ← الملاحظات</button>
+    </div>
+    <div class="brow" style="margin-top:8px">
+      <button class="btn btn-out" onclick="goSc('home')">🏠 العودة للرئيسية</button>
+    </div>
+  </div>
+
+  <div id="s6" style="display:none">
+    <div class="card">
+      <div class="ch"><span class="sb">6</span> الملاحظات والأعمدة</div>
+      <div class="cb">
+        <div class="fg"><label class="fl">حدود التغذية (الأعمدة)</label><input class="fc" id="i-flim" type="text" placeholder="من عمود 1 إلى عمود 45"></div>
+        <div class="fg"><label class="fl">عدد الأعمدة المغذاة</label><input class="fc" id="i-poles" type="number" placeholder="0" min="0"></div>
+        <div class="fg"><label class="fl">اسم المهندس المسؤول</label><input class="fc" id="i-engr" type="text" placeholder="اسم المهندس المسؤول"></div>
+        <div class="fg"><label class="fl">ملاحظات عامة</label><textarea class="fc" id="i-notes" style="min-height:110px" placeholder="أعطال مرصودة، ملاحظات..."></textarea></div>
+        <div class="fg"><label class="fl">التوصيات والإجراءات</label><textarea class="fc" id="i-recs" style="min-height:85px" placeholder="الإجراء المطلوب..."></textarea></div>
+      </div>
+    </div>
+    <div class="brow">
+      <button class="btn btn-out" style="flex:.45" onclick="ns(5)">← سابق</button>
+      <button class="btn btn-green" id="save-btn" onclick="doSave()">💾 حفظ ومعاينة</button>
+    </div>
+    <div class="brow" style="margin-top:8px">
+      <button class="btn btn-out" onclick="goSc('home')">🏠 العودة للرئيسية</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECORDS -->
+<div id="sc-records" class="sc">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:13px">
+    <h2 style="font-size:18px;font-weight:800">📋 سجل الكشوف</h2>
+    <button class="btn btn-blue" style="width:auto;padding:8px 13px;font-size:13px" onclick="startNew()">+ جديد</button>
+  </div>
+  <input class="fc" id="srch" placeholder="🔍 بحث..." oninput="renderRec()" style="margin-bottom:12px">
+  <div id="rec-list"></div>
+</div>
+
+<!-- REPORT -->
+<div id="sc-report" class="sc">
+  <div id="rpt-body"></div>
+  <div class="actbox">
+    <div style="font-size:14px;font-weight:700;color:var(--muted);text-align:center;margin-bottom:12px">— إجراءات التقرير —</div>
+
+    <!-- WhatsApp text message -->
+    <button class="btn btn-wa" onclick="doWA()" style="margin-bottom:8px">
+      <span>💬</span> مشاركة نص واتساب
+    </button>
+
+    <!-- Share as HTML file via WhatsApp -->
+    <button class="btn" onclick="shareHTMLviaWA()" style="background:#128C7E;color:#fff;margin-bottom:8px;font-size:14px;padding:13px">
+      <span>📄</span> مشاركة HTML على واتساب
+    </button>
+
+    <!-- Share as PDF via WhatsApp -->
+    <button class="btn" onclick="sharePDFviaWA()" style="background:#c0392b;color:#fff;margin-bottom:12px;font-size:14px;padding:13px">
+      <span>📋</span> مشاركة PDF على واتساب
+    </button>
+
+    <div style="height:1px;background:var(--border);margin-bottom:12px"></div>
+
+    <!-- Download buttons -->
+    <div class="brow" style="margin:0 0 8px">
+      <button class="btn btn-blue" onclick="doHTML()">⬇️ تحميل HTML</button>
+      <button class="btn" onclick="doPDF()" style="background:#c0392b;color:#fff">⬇️ تحميل PDF</button>
+    </div>
+    <div class="brow" style="margin:0 0 0">
+      <button class="btn btn-out" onclick="doEdit()">✏️ تعديل</button>
+      <button class="btn btn-out" onclick="window.print()">🖨️ طباعة</button>
+    </div>
+    <div class="brow" style="margin-top:10px">
+      <button class="btn" style="background:#1e293b;color:#fff" onclick="goSc('home')">🏠 العودة للرئيسية</button>
+    </div>
+  </div>
+</div>
+
+<nav class="bnav">
+  <button class="bn on" id="bn-home" onclick="goSc('home')"><i>🏠</i><span>الرئيسية</span></button>
+  <button class="bn" id="bn-new" onclick="startNew()"><i>➕</i><span>كشف جديد</span></button>
+  <button class="bn" id="bn-records" onclick="goSc('records')"><i>📋</i><span>السجلات</span></button>
+</nav>
+
+<script>
+var CUR_STEP=1, PHOTOS=[], CAPS={}, N={c:0,b:0}, EDIT_ID=null, CUR_RPT=null;
+var SLABS=['البيانات','المكونات','الكوابل','الموقع','الصور','الملاحظات'];
+
+function getDB(){try{return JSON.parse(localStorage.getItem('jepco_v3')||'[]');}catch(e){return[];}}
+
+// Compress a base64 image to reduce size for storage
+function compressPhoto(base64, maxW, quality, cb){
+  try{
+    var img=new Image();
+    img.onload=function(){
+      var w=img.width, h=img.height;
+      if(w>maxW){h=Math.round(h*maxW/w);w=maxW;}
+      var cv=document.createElement('canvas');
+      cv.width=w;cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      cb(cv.toDataURL('image/jpeg',quality));
+    };
+    img.onerror=function(){cb(base64);};
+    img.src=base64;
+  }catch(e){cb(base64);}
+}
+
+function compressAllPhotos(photos, cb){
+  if(!photos||!photos.length){cb([]);return;}
+  var out=[], done=0;
+  photos.forEach(function(p,i){
+    if(!p||p==='__PHOTO__'||p.length<100){out[i]=p;done++;if(done===photos.length)cb(out);return;}
+    compressPhoto(p,800,0.6,function(compressed){
+      out[i]=compressed;done++;if(done===photos.length)cb(out);
+    });
+  });
+}
+
+function setDB(a){
+  // Try saving as-is first
+  try{
+    localStorage.setItem('jepco_v3',JSON.stringify(a));
+    return true;
+  }catch(e){
+    // Storage full — save without photos
+    var lite=a.map(function(r){
+      var x={};
+      for(var k in r) if(k!=='photos') x[k]=r[k];
+      x.photos=[];
+      return x;
+    });
+    try{
+      localStorage.setItem('jepco_v3',JSON.stringify(lite));
+      toast('⚠️ حُفظ بدون صور — المساحة ممتلئة');
+      return true;
+    }catch(e2){
+      // Last resort — clear old records keeping only last 5
+      try{
+        var existing=JSON.parse(localStorage.getItem('jepco_v3')||'[]');
+        var trimmed=existing.slice(-5).map(function(r){var x={};for(var k in r)if(k!=='photos')x[k]=r[k];x.photos=[];return x;});
+        localStorage.setItem('jepco_v3',JSON.stringify(trimmed));
+        // now retry
+        var lite2=a.map(function(r){var x={};for(var k in r)if(k!=='photos')x[k]=r[k];x.photos=[];return x;});
+        localStorage.setItem('jepco_v3',JSON.stringify(lite2));
+        toast('⚠️ تم تنظيف الذاكرة وحُفظ بدون صور');
+        return true;
+      }catch(e3){
+        toast('❌ فشل الحفظ: يرجى مسح بيانات المتصفح');
+        return false;
+      }
+    }
+  }
+}
+
+function goSc(n){
+  document.querySelectorAll('.sc').forEach(function(s){s.classList.remove('on');});
+  document.querySelectorAll('.bn').forEach(function(b){b.classList.remove('on');});
+  var sc=document.getElementById('sc-'+n);
+  if(!sc){alert('خطأ: شاشة '+n+' غير موجودة');return;}
+  sc.classList.add('on');
+  var bn=document.getElementById('bn-'+n);
+  if(bn) bn.classList.add('on');
+  window.scrollTo(0,0);
+  if(n==='home') renderHome();
+  if(n==='records') renderRec();
+}
+
+function showReport(){
+  document.querySelectorAll('.sc').forEach(function(s){s.classList.remove('on');});
+  document.querySelectorAll('.bn').forEach(function(b){b.classList.remove('on');});
+  document.getElementById('sc-report').classList.add('on');
+  document.getElementById('bn-records').classList.add('on');
+  window.scrollTo(0,0);
+}
+
+function renderHome(){
+  var db=getDB();
+  document.getElementById('st-total').textContent=db.length;
+  var today=new Date().toISOString().slice(0,10);
+  document.getElementById('st-today').textContent=db.filter(function(r){return (r.date||'').slice(0,10)===today;}).length;
+  document.getElementById('st-good').textContent=db.filter(function(r){return r.pst==='جيدة';}).length;
+  var el=document.getElementById('home-list');
+  var rec=db.slice(-5).reverse();
+  if(!rec.length){el.innerHTML='<div class="empty"><div class="ei">📭</div><p>لا توجد كشوف بعد</p></div>';return;}
+  el.innerHTML=rec.map(function(r){
+    return '<div class="ri" onclick="openRpt(\''+r.id+'\')" style="cursor:pointer">'+
+      '<div class="rico">⚡</div><div class="rinfo">'+
+      '<div class="rtit">'+(r.pno||'—')+' — '+(r.pname||r.area||'')+'</div>'+
+      '<div class="rsub">🧑‍🔧 '+(r.tech||'—')+' | '+(r.date||'—')+'</div>'+
+      '<div class="rmeta">'+mkbadge(r.pst)+'</div></div>'+
+      '<span style="font-size:20px;color:var(--muted)">›</span></div>';
+  }).join('');
+}
+
+function mkbadge(s){
+  if(s==='جيدة') return '<span class="bge bg-g">✅ '+s+'</span>';
+  if(s==='متوسطة') return '<span class="bge bg-a">⚠️ '+s+'</span>';
+  if(s) return '<span class="bge bg-r">❌ '+s+'</span>';
+  return '';
+}
+
+function startNew(){
+  CUR_STEP=1;PHOTOS=[];CAPS={};N={c:0,b:0};EDIT_ID=null;
+  ['i-tech','i-asst','i-pno','i-pname','i-flim','i-poles','i-engr','i-notes','i-recs','i-area','i-cnotes'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
+  ['i-pst','i-cst','i-ftype'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
+  var d=document.getElementById('i-date');if(d)d.value=new Date().toISOString().slice(0,10);
+  ['t-sc','t-sb','t-tm','t-am','t-vm','t-sel','t-co','t-cc','t-cb','t-ch'].forEach(function(id){var e=document.getElementById(id);if(e)e.checked=false;});
+  document.getElementById('nv-c').textContent='0';
+  document.getElementById('nv-b').textContent='0';
+  document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on');});
+  document.getElementById('gst').textContent='';
+  document.getElementById('gst').className='gst';
+  document.getElementById('maplink').style.display='none';
+  var ll=document.getElementById('i-lat');if(ll)ll.value='';
+  var lg=document.getElementById('i-lng');if(lg)lg.value='';
+  renderPhotos();buildSP(1);
+  for(var i=1;i<=6;i++){var el=document.getElementById('s'+i);if(el)el.style.display=(i===1?'block':'none');}
+  goSc('new');
+  document.getElementById('bn-new').classList.add('on');
+}
+
+function buildSP(active){
+  var c=document.getElementById('spw');if(!c)return;
+  var h='';
+  for(var i=1;i<=6;i++){
+    var cls=(i<active?'done':(i===active?'act':''));
+    h+='<div class="sd '+cls+'"><div class="dot">'+(i<active?'✓':i)+'</div><div class="sl">'+SLABS[i-1]+'</div></div>';
+    if(i<6)h+='<div class="sline '+(i<active?'done':'')+'"></div>';
+  }
+  c.innerHTML=h;
+}
+
+function ns(n){
+  if(n<1||n>6)return;
+  if(CUR_STEP===1&&n>1){
+    if(!(document.getElementById('i-tech').value||'').trim()){toast('⚠️ أدخل اسم الكشيف');return;}
+    if(!(document.getElementById('i-pno').value||'').trim()){toast('⚠️ أدخل رقم اللوحة');return;}
+    if(!(document.getElementById('i-pst').value||'')){toast('⚠️ اختر حالة اللوحة');return;}
+  }
+  var old=document.getElementById('s'+CUR_STEP);if(old)old.style.display='none';
+  CUR_STEP=n;
+  var next=document.getElementById('s'+n);if(next)next.style.display='block';
+  buildSP(n);window.scrollTo(0,0);
+}
+
+function chN(k,d){N[k]=Math.max(0,(N[k]||0)+d);document.getElementById('nv-'+k).textContent=N[k];}
+function togCap(el,v){if(CAPS[v]){delete CAPS[v];el.classList.remove('on');}else{CAPS[v]=1;el.classList.add('on');}}
+
+function getGPS(){
+  var st=document.getElementById('gst');
+  st.className='gst';st.textContent='⏳ جاري تحديد الموقع...';
+  if(!navigator.geolocation){st.className='gst er';st.textContent='❌ GPS غير مدعوم';return;}
+  navigator.geolocation.getCurrentPosition(
+    function(p){
+      var lat=p.coords.latitude.toFixed(6),lng=p.coords.longitude.toFixed(6);
+      document.getElementById('i-lat').value=lat;
+      document.getElementById('i-lng').value=lng;
+      st.className='gst ok';st.textContent='✅ تم | دقة: '+Math.round(p.coords.accuracy)+'م';
+      var ml=document.getElementById('maplink');
+      ml.href='https://www.google.com/maps?q='+lat+','+lng;
+      ml.style.display='flex';
+    },
+    function(){document.getElementById('gst').className='gst er';document.getElementById('gst').textContent='❌ تعذر التحديد، أدخل يدوياً';},
+    {enableHighAccuracy:true,timeout:12000,maximumAge:0}
+  );
+}
+
+function addPhoto(){
+  var inp=document.getElementById('finput');
+  inp.setAttribute('capture','environment');
+  inp.removeAttribute('multiple');
+  inp.click();
+}
+function galPhoto(){
+  var inp=document.getElementById('finput');
+  inp.removeAttribute('capture');
+  inp.setAttribute('multiple','');
+  inp.click();
+}
+function onPhotos(e){
+  var files=Array.from(e.target.files||[]);
+  if(!files.length)return;
+  var done=0;
+  files.forEach(function(f){
+    var r=new FileReader();
+    r.onload=function(ev){PHOTOS.push(ev.target.result);done++;if(done===files.length)renderPhotos();};
+    r.readAsDataURL(f);
+  });
+  e.target.value='';
+}
+function rmPhoto(i){PHOTOS.splice(i,1);renderPhotos();}
+function renderPhotos(){
+  var g=document.getElementById('pgrid');if(!g)return;
+  var h=PHOTOS.map(function(src,i){
+    return '<div class="pthumb"><img src="'+src+'" onclick="viewPh('+i+')"><button class="px" onclick="rmPhoto('+i+')">✕</button></div>';
+  }).join('');
+  h+='<div class="padd" onclick="addPhoto()"><span>📷</span><span>التقاط</span></div>';
+  g.innerHTML=h;
+}
+function viewPh(i){
+  var ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer';
+  ov.innerHTML='<img src="'+PHOTOS[i]+'" style="max-width:95vw;max-height:90vh;border-radius:8px">';
+  ov.onclick=function(){document.body.removeChild(ov);};
+  document.body.appendChild(ov);
+}
+
+function collect(){
+  return{
+    id:EDIT_ID||('INS'+Date.now()),
+    date:(document.getElementById('i-date').value||''),
+    tech:(document.getElementById('i-tech').value||'').trim(),
+    asst:(document.getElementById('i-asst').value||'').trim(),
+    pno:(document.getElementById('i-pno').value||'').trim(),
+    pname:(document.getElementById('i-pname').value||'').trim(),
+    pst:(document.getElementById('i-pst').value||''),
+    nc:N.c,sc:document.getElementById('t-sc').checked,
+    nb:N.b,bcaps:Object.keys(CAPS).join('، '),sb:document.getElementById('t-sb').checked,
+    timer:document.getElementById('t-tm').checked,
+    amm:document.getElementById('t-am').checked,
+    volt:document.getElementById('t-vm').checked,
+    sel:document.getElementById('t-sel').checked,
+    cst:(document.getElementById('i-cst').value||''),
+    co:document.getElementById('t-co').checked,
+    cc:document.getElementById('t-cc').checked,
+    cburn:document.getElementById('t-cb').checked,
+    chot:document.getElementById('t-ch').checked,
+    cnotes:(document.getElementById('i-cnotes').value||'').trim(),
+    lat:(document.getElementById('i-lat').value||''),
+    lng:(document.getElementById('i-lng').value||''),
+    ftype:(document.getElementById('i-ftype').value||''),
+    area:(document.getElementById('i-area').value||'').trim(),
+    flim:(document.getElementById('i-flim').value||'').trim(),
+    poles:(document.getElementById('i-poles').value||''),
+    engr:(document.getElementById('i-engr').value||'').trim(),
+    notes:(document.getElementById('i-notes').value||'').trim(),
+    recs:(document.getElementById('i-recs').value||'').trim(),
+    photos:PHOTOS.slice()
+  };
+}
+
+function doSave(){
+  var btn=document.getElementById('save-btn');
+  btn.disabled=true;btn.textContent='⏳ جاري الحفظ...';
+
+  setTimeout(function(){
+    try{
+      var data=collect();
+      if(!data.pno){
+        toast('⚠️ أدخل رقم اللوحة');
+        btn.disabled=false;btn.textContent='💾 حفظ ومعاينة';
+        ns(1);return;
+      }
+
+      // Compress photos then save
+      compressAllPhotos(data.photos, function(compressed){
+        data.photos=compressed;
+        var db=getDB();
+        var idx=-1;
+        for(var i=0;i<db.length;i++){if(db[i].id===data.id){idx=i;break;}}
+        if(idx>=0)db[idx]=data;else db.push(data);
+
+        var saved=setDB(db);
+        CUR_RPT=data;
+        EDIT_ID=data.id;
+        renderRptContent(data);
+        showReport();
+        if(saved) toast('✅ تم الحفظ بنجاح — عدد الكشوف: '+db.length);
+        btn.disabled=false;btn.textContent='💾 حفظ ومعاينة';
+      });
+
+    }catch(err){
+      toast('❌ خطأ: '+err.message);
+      console.error('doSave error:',err);
+      btn.disabled=false;btn.textContent='💾 حفظ ومعاينة';
+    }
+  },50);
+}
+
+function openRpt(id){
+  var db=getDB();
+  var data=null;
+  for(var i=0;i<db.length;i++){if(db[i].id===id){data=db[i];break;}}
+  if(!data){toast('❌ الكشف غير موجود');return;}
+  CUR_RPT=data;PHOTOS=(data.photos||[]).slice();EDIT_ID=id;
+  renderRptContent(data);
+  showReport();
+}
+
+function rr(k,v){return '<div class="rpr"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>';}
+
+function renderRptContent(d){
+  var el=document.getElementById('rpt-body');if(!el)return;
+  var yn=function(v){return v?'✅ نعم':'❌ لا';};
+  var maps=d.lat&&d.lng?'https://www.google.com/maps?q='+d.lat+','+d.lng:'';
+  var ph='';
+  if(d.photos&&d.photos.length){
+    var imgs=d.photos.filter(function(s){return s&&s.length>10;});
+    if(imgs.length){
+      ph='<div class="rps"><div class="rpst">📷 صور اللوحة</div><div class="rphotos">'+
+        imgs.map(function(s){return '<img src="'+s+'">';}).join('')+
+      '</div></div>';
+    }
+  }
+  el.innerHTML=
+  '<div class="rpw" id="prnt">'+
+    '<div class="rph"><div style="font-size:38px">⚡</div>'+
+    '<div style="font-size:16px;font-weight:900;color:var(--blue);margin:5px 0">شركة كهرباء إقليم الوسط — JEPCO</div>'+
+    '<div style="font-size:16px;font-weight:900;margin:3px 0">تقرير كشف لوحة إنارة وسطية</div>'+
+    '<div style="font-size:14px;font-weight:700;color:var(--muted)">📅 '+(d.date||'—')+' | رقم: '+d.id+'</div></div>'+
+
+    '<div class="rps"><div class="rpst">👷 فريق الكشف</div>'+rr('الكشيف الفني',d.tech||'—')+rr('المساعد',d.asst||'—')+rr('المهندس المسؤول',d.engr||'—')+'</div>'+
+
+    '<div class="rps"><div class="rpst">📋 بيانات اللوحة</div>'+
+    rr('رقم اللوحة',d.pno||'—')+rr('اسم / موقع',d.pname||'—')+
+    '<div class="rpr"><span class="k">الحالة</span><span class="v">'+mkbadge(d.pst)+'</span></div></div>'+
+
+    '<div class="rps"><div class="rpst">⚙️ مكونات اللوحة</div>'+
+    rr('الكونتاكترات',d.nc||0)+rr('كونتاكتر احتياطي',yn(d.sc))+
+    rr('القواطع',d.nb||0)+rr('قدرة القواطع',d.bcaps||'—')+
+    rr('قاطع احتياطي',yn(d.sb))+rr('تايمر',yn(d.timer))+
+    rr('ساعة أمبير',yn(d.amm))+rr('ساعة فولت',yn(d.volt))+
+    rr('مفتاح سيليكتر',yn(d.sel))+'</div>'+
+
+    '<div class="rps"><div class="rpst">🔌 الكوابل الداخلية</div>'+
+    rr('الحالة',d.cst||'—')+rr('تمديد منظم',yn(d.co))+
+    rr('تصنيف ألوان',yn(d.cc))+rr('عازل تالف',yn(d.cburn))+
+    rr('سخونة زائدة',yn(d.chot))+
+    (d.cnotes?'<div class="rnote">'+d.cnotes+'</div>':'')+
+    '</div>'+
+
+    '<div class="rps"><div class="rpst">📍 الموقع والتغذية</div>'+
+    (d.lat&&d.lng?rr('الإحداثيات','<span dir="ltr">'+d.lat+', '+d.lng+'</span>'):'')+
+    (maps?'<div style="margin:7px 0"><a href="'+maps+'" target="_blank" style="color:var(--blue);font-weight:700;font-size:13px">🗺️ فتح في خرائط جوجل</a></div>':'')+
+    rr('نوع التغذية',d.ftype||'—')+rr('المنطقة',d.area||'—')+
+    rr('حدود التغذية',d.flim||'—')+rr('عدد الأعمدة',d.poles||'—')+
+    '</div>'+
+
+    ph+
+    (d.notes?'<div class="rps"><div class="rpst">📝 الملاحظات</div><div class="rnote">'+d.notes+'</div></div>':'')+
+    (d.recs?'<div class="rps"><div class="rpst">✅ التوصيات</div><div class="rrec">'+d.recs+'</div></div>':'')+
+  '</div>';
+}
+
+function doEdit(){
+  var d=CUR_RPT;if(!d){toast('لا يوجد تقرير');return;}
+  EDIT_ID=d.id;
+  PHOTOS=(d.photos||[]).filter(function(s){return s&&s.length>10;});
+  N.c=d.nc||0;N.b=d.nb||0;
+  document.getElementById('nv-c').textContent=N.c;
+  document.getElementById('nv-b').textContent=N.b;
+  function sv(id,v){var e=document.getElementById(id);if(e)e.value=v||'';}
+  sv('i-tech',d.tech);sv('i-asst',d.asst);sv('i-pno',d.pno);sv('i-pname',d.pname);
+  sv('i-pst',d.pst);sv('i-date',d.date);sv('i-cst',d.cst);sv('i-ftype',d.ftype);
+  sv('i-area',d.area);sv('i-lat',d.lat);sv('i-lng',d.lng);
+  sv('i-flim',d.flim);sv('i-poles',d.poles);sv('i-engr',d.engr);sv('i-notes',d.notes);sv('i-recs',d.recs);sv('i-cnotes',d.cnotes);
+  function sc(id,v){var e=document.getElementById(id);if(e)e.checked=!!v;}
+  sc('t-sc',d.sc);sc('t-sb',d.sb);sc('t-tm',d.timer);sc('t-am',d.amm);
+  sc('t-vm',d.volt);sc('t-sel',d.sel);sc('t-co',d.co);sc('t-cc',d.cc);sc('t-cb',d.cburn);sc('t-ch',d.chot);
+  CAPS={};
+  document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on');});
+  if(d.bcaps)d.bcaps.split('، ').forEach(function(cap){
+    if(cap){CAPS[cap]=1;document.querySelectorAll('.chip').forEach(function(c){if(c.textContent===cap)c.classList.add('on');});}
+  });
+  if(d.lat&&d.lng){var ml=document.getElementById('maplink');ml.href='https://www.google.com/maps?q='+d.lat+','+d.lng;ml.style.display='flex';}
+  renderPhotos();buildSP(1);
+  for(var i=1;i<=6;i++){var el=document.getElementById('s'+i);if(el)el.style.display=(i===1?'block':'none');}
+  CUR_STEP=1;
+  goSc('new');
+  document.getElementById('bn-new').classList.add('on');
+}
+
+function renderRec(){
+  var db=getDB();
+  var q=(document.getElementById('srch').value||'').toLowerCase();
+  var list=q?db.filter(function(r){
+    return (r.pno||'').toLowerCase().includes(q)||(r.pname||'').toLowerCase().includes(q)||
+           (r.area||'').toLowerCase().includes(q)||(r.tech||'').toLowerCase().includes(q);
+  }):db;
+  var el=document.getElementById('rec-list');
+  if(!list.length){el.innerHTML='<div class="empty"><div class="ei">🔍</div><p>لا توجد نتائج</p></div>';return;}
+  el.innerHTML=list.slice().reverse().map(function(r){
+    return '<div class="ri">'+
+      '<div class="rico">⚡</div>'+
+      '<div class="rinfo" onclick="openRpt(\''+r.id+'\')" style="cursor:pointer">'+
+      '<div class="rtit">'+(r.pno||'—')+' — '+(r.pname||r.area||'')+'</div>'+
+      '<div class="rsub">🧑‍🔧 '+(r.tech||'—')+' | '+(r.date||'—')+'</div>'+
+      '<div class="rmeta">'+mkbadge(r.pst)+'</div></div>'+
+      '<div style="display:flex;flex-direction:column;gap:5px">'+
+        '<button onclick="openRpt(\''+r.id+'\')" style="background:none;border:none;font-size:18px;cursor:pointer">👁️</button>'+
+        '<button onclick="delRec(\''+r.id+'\')" style="background:none;border:none;font-size:18px;cursor:pointer">🗑️</button>'+
+      '</div></div>';
+  }).join('');
+}
+
+function delRec(id){
+  if(!confirm('حذف هذا الكشف نهائياً؟'))return;
+  setDB(getDB().filter(function(r){return r.id!==id;}));
+  renderRec();toast('🗑️ تم الحذف');
+}
+
+function doWA(){
+  var d=CUR_RPT;if(!d){toast('❌ لا يوجد تقرير');return;}
+  var yn=function(v){return v?'نعم ✅':'لا ❌';};
+  // موقع اللوحة بدون إحداثيات — رابط الخريطة فقط إذا توفر
+  var locLine='';
+  if(d.area) locLine+='\n📍 *المنطقة:* '+d.area;
+  if(d.ftype) locLine+='\n🛣️ *نوع التغذية:* '+d.ftype;
+  if(d.lat&&d.lng) locLine+='\n🗺️ *رابط الخريطة:* https://maps.google.com/?q='+d.lat+','+d.lng;
+
+  var msg=
+'⚡ *تقرير كشف لوحة إنارة وسطية*\n'+
+'*JEPCO — شركة كهرباء إقليم الوسط*\n'+
+'━━━━━━━━━━━━━━━\n'+
+'📌 *رقم اللوحة:* '+(d.pno||'—')+'\n'+
+'🏷️ *اسم اللوحة:* '+(d.pname||'—')+'\n'+
+'📅 *التاريخ:* '+(d.date||'—')+'\n'+
+'🧑‍🔧 *الكشيف:* '+(d.tech||'—')+'\n'+
+'👤 *المساعد:* '+(d.asst||'—')+'\n'+
+'👷 *المهندس المسؤول:* '+(d.engr||'—')+'\n'+
+'━━━━━━━━━━━━━━━\n'+
+'🔋 *الحالة:* '+(d.pst||'—')+'\n'+
+'━━━━━━━━━━━━━━━\n'+
+'⚙️ *المكونات:*\n'+
+'• كونتاكترات: '+(d.nc||0)+' | احتياط: '+yn(d.sc)+'\n'+
+'• قواطع: '+(d.nb||0)+' ('+(d.bcaps||'—')+') | احتياط: '+yn(d.sb)+'\n'+
+'• تايمر: '+yn(d.timer)+' | ساعة أمبير: '+yn(d.amm)+'\n'+
+'• ساعة فولت: '+yn(d.volt)+' | سيليكتر: '+yn(d.sel)+'\n'+
+'━━━━━━━━━━━━━━━\n'+
+'🔌 *الكوابل:* '+(d.cst||'—')+'\n'+
+'━━━━━━━━━━━━━━━\n'+
+locLine+
+'\n🏗️ *حدود التغذية:* '+(d.flim||'—')+'\n'+
+'🪫 *عدد الأعمدة:* '+(d.poles||'—')+'\n'+
+'━━━━━━━━━━━━━━━\n'+
+'📝 *ملاحظات:* '+(d.notes||'لا يوجد')+'\n'+
+'✅ *توصيات:* '+(d.recs||'لا يوجد');
+
+  var url='https://wa.me/?text='+encodeURIComponent(msg);
+  window.location.href=url;
+}
+
+function toast(msg){
+  var el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show');},2800);
+}
+
+// ─── BUILD HTML STRING (shared by download + PDF + share) ────
+function buildHTMLString(d){
+  var yn=function(v){return v?'نعم':'لا';};
+  var ync=function(v){return v?'<span class="yes">✔ نعم</span>':'<span class="no">✘ لا</span>';};
+  var maps=d.lat&&d.lng?'https://www.google.com/maps?q='+d.lat+','+d.lng:'';
+  var bc=function(s){return s==='جيدة'?'badge-g':s==='متوسطة'?'badge-a':'badge-r';};
+
+  // Photos HTML
+  var ph='';
+  if(d.photos&&d.photos.length){
+    var imgs=d.photos.filter(function(s){return s&&s.length>10;});
+    if(imgs.length){
+      ph='<div class="section"><div class="sec-title">📷 صور اللوحة</div>'+
+         '<div class="photo-grid">'+
+         imgs.map(function(s){return '<img src="'+s+'">';}).join('')+
+         '</div></div>';
+    }
+  }
+
+  // Writing lines helper
+  function lines(n){
+    var h='';
+    for(var i=0;i<n;i++) h+='<div class="wline"></div>';
+    return h;
+  }
+
+  return '<!DOCTYPE html><html lang="ar" dir="rtl"><head>'+
+'<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+'<title>تقرير كشف — '+(d.pno||d.pname||'لوحة')+'</title>'+
+'<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">'+
+'<style>'+
+'*{box-sizing:border-box;margin:0;padding:0}'+
+'body{font-family:"Amiri",serif;background:#f0f4f8;padding:12px;font-size:16px;font-weight:700;direction:rtl;line-height:1.7;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+'.page{max-width:800px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,85,165,.12);padding-bottom:80px}'+
+
+/* HEADER */
+'.hdr{background:linear-gradient(135deg,#003d7a,#0055a5);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+'.hdr-logo{font-size:36px}'+
+'.hdr-mid{text-align:center;flex:1}'+
+'.hdr-mid h1{font-size:17px;font-weight:900;margin-bottom:2px}'+
+'.hdr-mid p{font-size:16px;opacity:.9;font-weight:700}'+
+'.hdr-meta{text-align:left;font-size:13px;opacity:.9;line-height:1.8;font-weight:700}'+
+
+/* INFO BAR */
+'.infobar{background:#f8fafc;border-bottom:2px solid #e2e8f0;padding:8px 20px;display:flex;gap:20px;flex-wrap:wrap;align-items:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+'.infobar .ib{font-size:14px;color:#64748b;font-weight:700}.infobar .ib b{color:#1a2332;font-weight:900}'+
+'.badge-g{background:#dcfce7;color:#16a34a;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:700;display:inline-block;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+'.badge-a{background:#fef9c3;color:#ca8a04;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:700;display:inline-block;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+'.badge-r{background:#fee2e2;color:#dc2626;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:700;display:inline-block;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+
+/* SECTIONS */
+'.body{padding:14px 20px}'+
+'.section{margin-bottom:12px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden}'+
+'.sec-title{background:#0055a5;color:#fff;padding:7px 12px;font-size:15px;font-weight:900;letter-spacing:.3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+'.sec-body{padding:0}'+
+
+/* TWO COLUMN GRID */
+'.grid2{display:grid;grid-template-columns:1fr 1fr}'+
+'.grid3{display:grid;grid-template-columns:1fr 1fr 1fr}'+
+'.cell{padding:8px 12px;border-bottom:1px solid #f1f5f9;border-left:1px solid #f1f5f9;display:flex;flex-direction:column;gap:3px}'+
+'.cell:nth-child(odd){border-left:none}'+
+'.cell-label{font-size:14px;color:#64748b;font-weight:700}'+
+'.cell-val{font-size:16px;font-weight:700;color:#1a2332}'+
+'.cell-full{grid-column:1/-1;padding:8px 12px;border-bottom:1px solid #f1f5f9}'+
+'.cell-full .cell-label{font-size:14px;color:#64748b;font-weight:700;margin-bottom:3px}'+
+'.cell-full .cell-val{font-size:16px;font-weight:700}'+
+
+/* YES/NO */
+'.yes{color:#16a34a;font-weight:900;font-size:16px}.no{color:#dc2626;font-weight:900;font-size:16px}'+
+
+/* PHOTOS */
+'.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}'+
+'.photo-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0}'+
+
+/* NOTES */
+'.note-box{background:#fffde7;border-right:4px solid #f59e0b;padding:10px 14px;font-size:16px;font-weight:700;line-height:1.8;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+'.rec-box{background:#f0fdf4;border-right:4px solid #22c55e;padding:10px 14px;font-size:16px;font-weight:700;line-height:1.8;margin:0;color:#166534;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+
+/* WRITING LINES */
+'.write-section{margin-bottom:12px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden}'+
+'.write-title{background:#64748b;color:#fff;padding:7px 12px;font-size:14px;font-weight:900;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+'.write-body{padding:10px 14px}'+
+'.wline{border-bottom:1.5px solid #cbd5e1;height:30px;margin-bottom:0}'+
+'.wline:last-child{border-bottom:none}'+
+
+/* FOOTER */
+'.footer{background:#f8fafc;border-top:1px solid #e2e8f0;padding:9px 20px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#64748b}'+
+'.sig-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding:14px 20px}'+
+'.sig-box{border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;min-height:70px}'+
+'.sig-label{font-size:13px;color:#94a3b8;font-weight:700;margin-bottom:6px}'+
+'.sig-name{font-size:16px;font-weight:700;margin-bottom:10px}'+
+'.sig-line{border-bottom:1px dashed #cbd5e1;margin-top:20px}'+
+
+/* PRINT BUTTON */
+'.print-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid #e2e8f0;padding:10px 16px;display:flex;justify-content:center;z-index:999;box-shadow:0 -2px 10px rgba(0,0,0,.08)}'+
+'.print-btn{background:#0055a5;color:#fff;border:none;border-radius:10px;padding:11px 40px;font-family:"Amiri",serif;font-size:16px;font-weight:700;cursor:pointer}'+
+
+/* ── PRINT MEDIA — force all sizes and weights ── */
+'@media print{'+
+'@page{size:A4;margin:8mm 10mm}'+
+'.print-bar{display:none!important}'+
+'body{background:#fff!important;padding:0!important;font-size:13px!important;font-weight:700!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'+
+'*{font-family:"Amiri",serif!important;font-weight:700!important}'+
+'.page{box-shadow:none!important;border-radius:0!important;padding-bottom:0!important;max-width:100%!important}'+
+'.body{padding:6px 10px!important}'+
+'.hdr{padding:8px 12px!important}'+
+'.hdr-mid h1{font-size:15px!important;font-weight:900!important}'+
+'.hdr-mid p{font-size:13px!important}'+
+'.hdr-meta{font-size:12px!important}'+
+'.infobar{padding:5px 10px!important;gap:12px!important}'+
+'.infobar .ib{font-size:12px!important}'+
+'.sec-title{font-size:13px!important;font-weight:900!important;padding:5px 10px!important}'+
+'.cell{padding:5px 10px!important}'+
+'.cell-label{font-size:12px!important;font-weight:700!important}'+
+'.cell-val{font-size:13px!important;font-weight:700!important}'+
+'.yes,.no{font-size:13px!important;font-weight:900!important}'+
+'.note-box,.rec-box{font-size:13px!important;font-weight:700!important;padding:7px 10px!important}'+
+'.write-body{padding:6px 10px!important}'+
+'.wline{height:24px!important}'+
+'.sig-row{padding:8px 10px!important}'+
+'.sig-box{padding:7px 10px!important;min-height:55px!important}'+
+'.sig-name{font-size:13px!important}'+
+'.footer{padding:5px 10px!important;font-size:11px!important}'+
+'.photo-grid{grid-template-columns:repeat(2,1fr)!important}'+
+/* prevent any section from breaking across pages */
+'.section{page-break-inside:avoid!important;break-inside:avoid!important}'+
+'.write-section{page-break-inside:avoid!important;break-inside:avoid!important}'+
+'.sig-row{page-break-inside:avoid!important;break-inside:avoid!important}'+
+/* keep rows together */
+'div[style*="grid-template-columns:1fr 1fr"]{page-break-inside:avoid!important;break-inside:avoid!important}'+
+'.hdr,.infobar,.sec-title,.note-box,.rec-box,.write-title,.badge-g,.badge-a,.badge-r{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'+
+'}'+'</style></head><body>'+
+
+'<div class="page">'+
+
+/* ── HEADER ── */
+'<div class="hdr">'+
+  '<div class="hdr-logo">⚡</div>'+
+  '<div class="hdr-mid">'+
+    '<h1>شركة الكهرباء الأردنية — JEPCO</h1>'+
+    '<p>تقرير كشف لوحة إنارة وسطية</p>'+
+  '</div>'+
+  '<div class="hdr-meta">'+
+    '<div>📅 التاريخ: <b>'+(d.date||'—')+'</b></div>'+
+    '<div>🔢 رقم الكشف: <b>'+d.id+'</b></div>'+
+  '</div>'+
+'</div>'+
+
+/* ── INFO BAR ── */
+'<div class="infobar">'+
+  '<div class="ib">📌 رقم اللوحة: <b>'+(d.pno||'—')+'</b></div>'+
+  '<div class="ib">🏷️ الاسم: <b>'+(d.pname||'—')+'</b></div>'+
+  '<div class="ib">📍 المنطقة: <b>'+(d.area||'—')+'</b></div>'+
+  '<div class="ib">الحالة: <span class="'+bc(d.pst)+'">'+(d.pst||'—')+'</span></div>'+
+'</div>'+
+
+'<div class="body">'+
+
+/* ── ROW 1: TEAM + LOCATION ── */
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">'+
+
+  '<div class="section">'+
+    '<div class="sec-title">👷 فريق الكشف</div>'+
+    '<div class="sec-body">'+
+      '<div class="cell" style="border-left:none"><div class="cell-label">الكشيف الفني</div><div class="cell-val">'+(d.tech||'—')+'</div></div>'+
+      '<div class="cell" style="border-left:none"><div class="cell-label">المساعد</div><div class="cell-val">'+(d.asst||'—')+'</div></div>'+
+      '<div class="cell" style="border-left:none"><div class="cell-label">المهندس المسؤول</div><div class="cell-val">'+(d.engr||'—')+'</div></div>'+
+    '</div>'+
+  '</div>'+
+
+  '<div class="section">'+
+    '<div class="sec-title">📍 الموقع والتغذية</div>'+
+    '<div class="sec-body">'+
+      '<div class="cell" style="border-left:none"><div class="cell-label">نوع التغذية</div><div class="cell-val">'+(d.ftype||'—')+'</div></div>'+
+      '<div class="cell" style="border-left:none"><div class="cell-label">حدود التغذية (الأعمدة)</div><div class="cell-val">'+(d.flim||'—')+'</div></div>'+
+      '<div class="cell" style="border-left:none"><div class="cell-label">عدد الأعمدة المغذاة</div><div class="cell-val">'+(d.poles||'—')+'</div></div>'+
+      (maps?'<div class="cell" style="border-left:none"><div class="cell-label">خريطة الموقع</div><div class="cell-val"><a href="'+maps+'" target="_blank" style="color:#0055a5;font-weight:700">🗺️ فتح الموقع</a></div></div>':'')+
+    '</div>'+
+  '</div>'+
+
+'</div>'+
+
+/* ── COORDINATES ROW - full width centered between row1 and row2 ── */
+'<div style="margin-bottom:12px;border:2.5px solid #1d4ed8;border-radius:10px;overflow:hidden">'+
+  '<div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);padding:9px 16px;text-align:center">'+
+    '<div style="font-size:14px;font-weight:700;color:#fff;font-family:Amiri,serif;letter-spacing:.3px">'+
+      '📡 موقع وإحداثيات لوحة رقم: '+
+      '<span style="font-size:16px;font-weight:900;background:rgba(255,255,255,.25);padding:2px 14px;border-radius:20px;margin-right:6px">'+(d.pno||'—')+'</span>'+
+    '</div>'+
+  '</div>'+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;background:#eff6ff">'+
+    '<div style="padding:14px 20px;text-align:center;border-left:2px solid #bfdbfe">'+
+      '<div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:8px;font-family:Amiri,serif">خط العرض — Latitude</div>'+
+      '<div style="font-size:16px;font-weight:700;color:#1e3a8a;direction:ltr;letter-spacing:2px;font-family:Amiri,serif;border:2px solid #93c5fd;border-radius:8px;padding:8px 14px;background:#fff;box-shadow:0 2px 6px rgba(29,78,216,.12);display:inline-block;min-width:160px">'+(d.lat||'— — —')+'</div>'+
+    '</div>'+
+    '<div style="padding:14px 20px;text-align:center">'+
+      '<div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:8px;font-family:Amiri,serif">خط الطول — Longitude</div>'+
+      '<div style="font-size:16px;font-weight:700;color:#1e3a8a;direction:ltr;letter-spacing:2px;font-family:Amiri,serif;border:2px solid #93c5fd;border-radius:8px;padding:8px 14px;background:#fff;box-shadow:0 2px 6px rgba(29,78,216,.12);display:inline-block;min-width:160px">'+(d.lng||'— — —')+'</div>'+
+    '</div>'+
+  '</div>'+
+  (maps?
+    '<div style="text-align:center;padding:8px;border-top:1.5px solid #bfdbfe;background:#dbeafe">'+
+      '<a href="'+maps+'" target="_blank" style="color:#1e3a8a;font-weight:700;font-size:13px;font-family:Amiri,serif;text-decoration:none">🗺️ فتح الموقع على خرائط جوجل</a>'+
+    '</div>'
+  :'')+
+'</div>'+
+
+/* ── ROW 2: COMPONENTS + CABLES ── */
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">'+
+
+  '<div class="section">'+
+    '<div class="sec-title">⚙️ مكونات اللوحة</div>'+
+    '<div class="sec-body grid2">'+
+      '<div class="cell"><div class="cell-label">الكونتاكترات</div><div class="cell-val">'+(d.nc||0)+'</div></div>'+
+      '<div class="cell"><div class="cell-label">احتياط كونتاكتر</div><div class="cell-val">'+ync(d.sc)+'</div></div>'+
+      '<div class="cell"><div class="cell-label">القواطع</div><div class="cell-val">'+(d.nb||0)+'</div></div>'+
+      '<div class="cell"><div class="cell-label">احتياط قاطع</div><div class="cell-val">'+ync(d.sb)+'</div></div>'+
+      '<div class="cell cell-full"><div class="cell-label">قدرة القواطع</div><div class="cell-val">'+(d.bcaps||'—')+'</div></div>'+
+      '<div class="cell"><div class="cell-label">تايمر</div><div class="cell-val">'+ync(d.timer)+'</div></div>'+
+      '<div class="cell"><div class="cell-label">ساعة أمبير</div><div class="cell-val">'+ync(d.amm)+'</div></div>'+
+      '<div class="cell"><div class="cell-label">ساعة فولت</div><div class="cell-val">'+ync(d.volt)+'</div></div>'+
+      '<div class="cell"><div class="cell-label">مفتاح سيليكتر</div><div class="cell-val">'+ync(d.sel)+'</div></div>'+
+    '</div>'+
+  '</div>'+
+
+  '<div class="section">'+
+    '<div class="sec-title">🔌 حالة الكوابل الداخلية</div>'+
+    '<div class="sec-body grid2">'+
+      '<div class="cell cell-full"><div class="cell-label">الحالة العامة</div><div class="cell-val">'+(d.cst||'—')+'</div></div>'+
+      '<div class="cell"><div class="cell-label">تمديد منظم</div><div class="cell-val">'+ync(d.co)+'</div></div>'+
+      '<div class="cell"><div class="cell-label">تصنيف ألوان</div><div class="cell-val">'+ync(d.cc)+'</div></div>'+
+      '<div class="cell"><div class="cell-label">عازل تالف</div><div class="cell-val">'+ync(d.cburn)+'</div></div>'+
+      '<div class="cell"><div class="cell-label">سخونة زائدة</div><div class="cell-val">'+ync(d.chot)+'</div></div>'+
+      (d.cnotes?'<div class="cell cell-full"><div class="cell-label">ملاحظات الكوابل</div><div class="cell-val" style="font-weight:400;font-size:12px">'+d.cnotes+'</div></div>':'')+
+    '</div>'+
+  '</div>'+
+
+'</div>'+
+
+/* ── ROW 3: NOTES + RECOMMENDATIONS side by side ── */
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">'+
+
+  '<div class="section">'+
+    '<div class="sec-title">📝 الملاحظات</div>'+
+    '<div class="sec-body">'+
+      (d.notes?'<div class="note-box">'+d.notes+'</div>':'<div class="note-box" style="color:#94a3b8;font-style:italic">لا توجد ملاحظات مدخلة</div>')+
+    '</div>'+
+  '</div>'+
+
+  '<div class="section">'+
+    '<div class="sec-title">✅ التوصيات والإجراءات المطلوبة</div>'+
+    '<div class="sec-body">'+
+      (d.recs?'<div class="rec-box">'+d.recs+'</div>':'<div class="rec-box" style="color:#94a3b8;font-style:italic">لا توجد توصيات مدخلة</div>')+
+    '</div>'+
+  '</div>'+
+
+'</div>'+
+
+/* ── PHOTOS ── */
+ph+
+
+/* ── HANDWRITING SECTION ── */
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">'+
+
+  '<div class="write-section">'+
+    '<div class="write-title">✏️ ملاحظات إضافية (للكتابة اليدوية)</div>'+
+    '<div class="write-body">'+lines(8)+'</div>'+
+  '</div>'+
+
+  '<div class="write-section" style="border:2px solid #0055a5">'+
+    '<div class="write-title" style="background:linear-gradient(135deg,#003d7a,#0055a5)">👷 الإجراءات المطلوبة — كتابة المهندس المسؤول: <span style="background:rgba(255,255,255,.2);padding:1px 10px;border-radius:12px">'+(d.engr||'............')+'</span></div>'+
+    '<div class="write-body">'+lines(8)+'</div>'+
+  '</div>'+
+
+'</div>'+
+
+/* ── SIGNATURES ── */
+'<div class="sig-row" style="grid-template-columns:1fr 1fr 1fr">'+
+  '<div class="sig-box">'+
+    '<div class="sig-label">الكشيف الفني</div>'+
+    '<div class="sig-name">'+(d.tech||'—')+'</div>'+
+    '<div class="sig-line"></div>'+
+    '<div style="font-size:11px;color:#94a3b8;margin-top:4px;text-align:center">التوقيع</div>'+
+  '</div>'+
+  '<div class="sig-box">'+
+    '<div class="sig-label">المساعد</div>'+
+    '<div class="sig-name">'+(d.asst||'—')+'</div>'+
+    '<div class="sig-line"></div>'+
+    '<div style="font-size:11px;color:#94a3b8;margin-top:4px;text-align:center">التوقيع</div>'+
+  '</div>'+
+  '<div class="sig-box" style="border:2px solid #0055a5">'+
+    '<div class="sig-label" style="color:#0055a5;font-weight:900">المهندس المسؤول</div>'+
+    '<div class="sig-name" style="color:#0055a5">'+(d.engr||'—')+'</div>'+
+    '<div class="sig-line" style="border-color:#0055a5"></div>'+
+    '<div style="font-size:11px;color:#0055a5;margin-top:4px;text-align:center;font-weight:700">التوقيع والختم</div>'+
+  '</div>'+
+'</div>'+
+
+/* ── FOOTER ── */
+'<div class="footer">'+
+  '<span>شركة الكهرباء الأردنية — JEPCO © '+new Date().getFullYear()+'</span>'+
+  '<span>رقم اللوحة: '+d.pno+' | التاريخ: '+(d.date||'—')+'</span>'+
+'</div>'+
+
+'</div>'+ // end body
+'</div>'+ // end page
+
+/* ── PRINT BUTTON ── */
+'<div class="print-bar">'+
+  '<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ كـ PDF</button>'+
+'</div>'+
+
+'</body></html>';
+}
+
+// ─── DOWNLOAD HTML ───────────────────────────────────────────
+function doHTML(){
+  var d=CUR_RPT;if(!d){toast('❌ لا يوجد تقرير');return;}
+  var html=buildHTMLString(d);
+  var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  var fname=(d.pno||d.pname||'تقرير_كشف')+'_'+(d.date||'');
+  a.href=url;a.download=fname+'.html';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},600);
+  toast('✅ تم تحميل HTML');
+}
+
+// ─── SHARE HTML VIA WHATSAPP ─────────────────────────────────
+function shareHTMLviaWA(){
+  var d=CUR_RPT;if(!d){toast('❌ لا يوجد تقرير');return;}
+  toast('⏳ جاري تجهيز الملف...');
+  setTimeout(function(){
+    try{
+      var html=buildHTMLString(d);
+      var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+      var fname=(d.pno||d.pname||'تقرير_كشف')+'_'+(d.date||'');
+      var file=new File([blob],fname+'.html',{type:'text/html'});
+      // Try Web Share API (works on Android Chrome / Safari iOS)
+      if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+        navigator.share({
+          title:'تقرير كشف لوحة '+d.pno,
+          text:'تقرير كشف لوحة إنارة وسطية — JEPCO',
+          files:[file]
+        }).then(function(){toast('✅ تمت المشاركة');})
+          .catch(function(e){if(e.name!=='AbortError') fallbackDownload(blob,'تقرير_'+d.pno+'.html','text/html');});
+      } else {
+        // Fallback: download the file and show instructions
+        fallbackDownload(blob,'تقرير_'+d.pno+'.html','text/html');
+        toast('📥 تم تحميل الملف — شاركه من واتساب يدوياً');
+      }
+    }catch(e){toast('❌ خطأ: '+e.message);}
+  },100);
+}
+
+// ─── GENERATE PDF (using print window) ───────────────────────
+function buildPDFWindow(d, onReady){
+  var html=buildHTMLString(d);
+  // inject auto-print script and PDF-optimized styles
+  var pdfHtml=html.replace('</style>',
+    '@page{size:A4;margin:15mm}'+
+    'body{background:#fff!important;padding:0!important}'+
+    '.box{box-shadow:none!important;border-radius:0!important;padding:15px!important;max-width:100%!important}'+
+    '.pg{grid-template-columns:1fr 1fr}'+
+    '</style>'
+  );
+  var win=window.open('','_blank','width=800,height=600');
+  if(!win){toast('❌ السماح بالنوافذ المنبثقة مطلوب');return null;}
+  win.document.write(pdfHtml);
+  win.document.close();
+  win.onload=function(){onReady(win);};
+  return win;
+}
+
+function doPDF(){
+  var d=CUR_RPT;if(!d){toast('❌ لا يوجد تقرير');return;}
+  toast('⏳ جاري فتح نافذة الطباعة / PDF...');
+  buildPDFWindow(d, function(win){
+    setTimeout(function(){
+      win.print();
+      toast('💡 في مربع الطباعة اختر "حفظ كـ PDF"');
+    },800);
+  });
+}
+
+// ─── SHARE PDF VIA WHATSAPP ──────────────────────────────────
+function sharePDFviaWA(){
+  var d=CUR_RPT;if(!d){toast('❌ لا يوجد تقرير');return;}
+
+  // Check if Web Share API available (required for file sharing)
+  if(!navigator.share){
+    // Fallback: open print dialog with instructions
+    toast('📥 افتح الطباعة → احفظ PDF → شاركه من واتساب');
+    setTimeout(function(){
+      buildPDFWindow(d, function(win){
+        setTimeout(function(){win.print();},600);
+      });
+    },500);
+    return;
+  }
+
+  toast('⏳ جاري تجهيز PDF...');
+
+  // Use html2canvas + jsPDF approach via iframe print-to-blob
+  // Best cross-browser: generate HTML, open hidden iframe, capture as PDF blob
+  var html=buildHTMLString(d);
+
+  // Create a print-ready iframe
+  var iframe=document.createElement('iframe');
+  iframe.style.cssText='position:fixed;left:-9999px;top:-9999px;width:210mm;height:297mm;border:none';
+  document.body.appendChild(iframe);
+
+  iframe.onload=function(){
+    try{
+      // Use the browser's print-to-PDF via blob
+      // Since we can't directly get PDF blob without a library,
+      // we'll use the HTML file with PDF mime type workaround
+      // and share it — recipient can open and print as PDF
+      var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+      var fname2=(d.pno||d.pname||'تقرير_كشف')+'_'+(d.date||'');
+      var file=new File([blob],fname2+'.html',{type:'text/html'});
+
+      document.body.removeChild(iframe);
+
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        navigator.share({
+          title:'تقرير كشف لوحة '+d.pno,
+          text:'تقرير كشف لوحة إنارة — JEPCO (افتح في المتصفح واطبع كـ PDF)',
+          files:[file]
+        }).then(function(){toast('✅ تمت المشاركة');})
+          .catch(function(e){
+            if(e.name!=='AbortError'){
+              fallbackDownload(blob,'تقرير_'+d.pno+'.html','text/html');
+              toast('📥 تم التحميل — شاركه من واتساب يدوياً');
+            }
+          });
+      } else {
+        fallbackDownload(blob,'تقرير_'+d.pno+'.html','text/html');
+        toast('📥 تم التحميل — افتحه واطبعه كـ PDF ثم شاركه');
+      }
+    }catch(e){
+      document.body.removeChild(iframe);
+      toast('❌ خطأ: '+e.message);
+    }
+  };
+
+  iframe.srcdoc=html;
+}
+
+function fallbackDownload(blob, filename, type){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},600);
+}
+
+renderHome();
+</script>
+</body>
+</html>
